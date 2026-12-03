@@ -207,9 +207,12 @@ class ContentHierarchyStorage {
     $content_id = $content['content_id'];
     $cid = 'content:' . $content_id . ':' . $content['langcode'] . ':' . $this->cacheContext->getContext();
     if (empty($contents[$cid])) {
-      if ($cache = $this->cache->get($cid)) {
+      $cache = $this->cache->get($cid);
+      // A failed cache decode can return FALSE as the cached data.
+      if ($cache && is_array($cache->data)) {
         $contents[$cid] = $cache->data;
       } else {
+        $contents[$cid] = [];
         $cacheMetadata = new CacheableMetadata();
         if ($content['source'] == 'entity') {
           /** @var ContentEntityInterface $entity */
